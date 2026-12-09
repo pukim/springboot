@@ -13,33 +13,55 @@ import java.security.KeyStore;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateFactory;
 import java.util.ArrayList;
+import java.util.Base64;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
 import javax.net.ssl.SSLContext;
 
-import org.apache.http.NameValuePair;
-import org.apache.http.client.entity.UrlEncodedFormEntity;
-import org.apache.http.client.methods.CloseableHttpResponse;
-import org.apache.http.client.methods.HttpDelete;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.client.methods.HttpPut;
-import org.apache.http.conn.ssl.NoopHostnameVerifier;
-import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
-import org.apache.http.entity.StringEntity;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClientBuilder;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.message.BasicNameValuePair;
-import org.apache.http.ssl.SSLContextBuilder;
+import org.apache.hc.client5.http.classic.methods.HttpDelete;
+import org.apache.hc.client5.http.classic.methods.HttpGet;
+import org.apache.hc.client5.http.classic.methods.HttpPost;
+import org.apache.hc.client5.http.classic.methods.HttpPut;
+import org.apache.hc.client5.http.entity.UrlEncodedFormEntity;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
+import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
+import org.apache.hc.client5.http.ssl.NoopHostnameVerifier;
+import org.apache.hc.client5.http.ssl.SSLConnectionSocketFactory;
+import org.apache.hc.client5.http.ssl.SSLConnectionSocketFactoryBuilder;
+import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.core5.http.NameValuePair;
+import org.apache.hc.core5.http.io.entity.EntityUtils;
+import org.apache.hc.core5.http.io.entity.StringEntity;
+import org.apache.hc.core5.http.message.BasicNameValuePair;
+import org.apache.hc.core5.ssl.SSLContextBuilder;
+import org.apache.hc.core5.ssl.SSLContexts;
+//import org.apache.http.NameValuePair;
+//import org.apache.http.client.entity.UrlEncodedFormEntity;
+//import org.apache.http.client.methods.CloseableHttpResponse;
+//import org.apache.http.client.methods.HttpDelete;
+//import org.apache.http.client.methods.HttpGet;
+//import org.apache.http.client.methods.HttpPost;
+//import org.apache.http.client.methods.HttpPut;
+//import org.apache.http.conn.ssl.NoopHostnameVerifier;
+//import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
+//import org.apache.http.entity.StringEntity;
+//import org.apache.http.impl.client.CloseableHttpClient;
+//import org.apache.http.impl.client.HttpClientBuilder;
+//import org.apache.http.impl.client.HttpClients;
+//import org.apache.http.message.BasicNameValuePair;
+//import org.apache.http.ssl.SSLContextBuilder;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.gson.JsonObject;
 
-import io.vertx.core.json.JsonObject;
 import lombok.extern.slf4j.Slf4j;
 
 @Component
@@ -72,8 +94,10 @@ public class WebClient {
             log.info("::GET Response Status::");
             
             //response의 status 코드 출력
-            log.info("status {}", httpResponse.getStatusLine().getStatusCode());
-            this.status = httpResponse.getStatusLine().getStatusCode();
+           
+             
+        
+            this.status = httpResponse.getCode();
             
             BufferedReader reader = new BufferedReader(new InputStreamReader(
                     httpResponse.getEntity().getContent()));
@@ -114,13 +138,11 @@ public class WebClient {
     	    log.info("https 모두 OK");
         } 
         **/
-    	
-    	CloseableHttpClient httpClient = url.indexOf("https") == 0 ? getTrustingHttpClient() : HttpClients.createDefault();
-    	
-        StringBuffer response = new StringBuffer();
+         StringBuffer response = new StringBuffer();
         
         try {
-        	
+           	CloseableHttpClient httpClient = url.indexOf("https") == 0 ? this.getTrustingHttpClient() : HttpClients.createDefault();
+            
             HttpGet httpRequest = new HttpGet(url);
         
             // Header 설정 
@@ -134,8 +156,8 @@ public class WebClient {
             log.info("::GET Response Status::");
             
             //response의 status 코드 출력
-            log.info("status {}", httpResponse.getStatusLine().getStatusCode());
-            this.status = httpResponse.getStatusLine().getStatusCode();
+            log.info("status {}", httpResponse.getCode());
+            this.status = httpResponse.getCode();
             
             BufferedReader reader = new BufferedReader(new InputStreamReader(
                     httpResponse.getEntity().getContent()));
@@ -184,8 +206,8 @@ public class WebClient {
             log.info("::POST Response Status::");
             
             //response의 status 코드 출력
-            log.info("status {}", httpResponse.getStatusLine().getStatusCode());
-            this.status = httpResponse.getStatusLine().getStatusCode();
+            log.info("status {}", httpResponse.getCode());
+            this.status = httpResponse.getCode();
             
             BufferedReader reader = new BufferedReader(new InputStreamReader(
                     httpResponse.getEntity().getContent()));
@@ -261,8 +283,8 @@ public class WebClient {
             log.info("::POST Response Status::");
             
             //response의 status 코드 출력
-            log.info("status {}", httpResponse.getStatusLine().getStatusCode());
-            this.status = httpResponse.getStatusLine().getStatusCode();
+            log.info("status {}", httpResponse.getCode());
+            this.status = httpResponse.getCode();
             
             BufferedReader reader = new BufferedReader(new InputStreamReader(
                     httpResponse.getEntity().getContent()));
@@ -311,7 +333,7 @@ public class WebClient {
            //post 요청
             CloseableHttpResponse httpResponse = httpClient.execute(httpRequest);
             
-            this.status = httpResponse.getStatusLine().getStatusCode();
+            this.status = httpResponse.getCode();
             
             BufferedReader reader = new BufferedReader(new InputStreamReader(
                     httpResponse.getEntity().getContent()));
@@ -350,7 +372,7 @@ public class WebClient {
            //post 요청
             CloseableHttpResponse httpResponse = httpClient.execute(httpRequest);
             
-            this.status = httpResponse.getStatusLine().getStatusCode();
+            this.status = httpResponse.getCode();
             
             BufferedReader reader = new BufferedReader(new InputStreamReader(
                     httpResponse.getEntity().getContent()));
@@ -391,7 +413,7 @@ public class WebClient {
            //post 요청
             CloseableHttpResponse httpResponse = httpClient.execute(httpRequest);
             
-            this.status = httpResponse.getStatusLine().getStatusCode();
+            this.status = httpResponse.getCode();
             
             BufferedReader reader = new BufferedReader(new InputStreamReader(
                     httpResponse.getEntity().getContent()));
@@ -435,19 +457,19 @@ public class WebClient {
     }
     
     // 모든 https 인증 OK
-    private CloseableHttpClient getTrustingHttpClient() {
-        try {
-            SSLContext sslContext = org.apache.http.ssl.SSLContexts.custom()
-                    .loadTrustMaterial(null, (chain, authType) -> true)
-                    .build();
-            SSLConnectionSocketFactory csf = new SSLConnectionSocketFactory(sslContext, NoopHostnameVerifier.INSTANCE);
-            return HttpClients.custom()
-                    .setSSLSocketFactory(csf)
-                    .build();
-        } catch (Exception e) {
-            throw new RuntimeException("Error creating trusting HTTP client", e);
-        }
-    }
+//    private CloseableHttpClient getTrustingHttpClient() {
+//        try {
+//            SSLContext sslContext = org.apache.http.ssl.SSLContexts.custom()
+//                    .loadTrustMaterial(null, (chain, authType) -> true)
+//                    .build();
+//            SSLConnectionSocketFactory csf = new SSLConnectionSocketFactory(sslContext, NoopHostnameVerifier.INSTANCE);
+//            return HttpClients.custom()
+//                    .setSSLSocketFactory(csf)
+//                    .build();
+//        } catch (Exception e) {
+//            throw new RuntimeException("Error creating trusting HTTP client", e);
+//        }
+//    }
 
     // news.skhynix.co.kr 인증서 
 	private  CloseableHttpClient createHttpClient() {
@@ -524,8 +546,8 @@ public class WebClient {
 //	        return HttpClients.custom()
 //	                .setSSLContext(sslContext)
 //	                .build();
-	        HttpClientBuilder   httpBuilder = HttpClients.custom();
-	    	httpBuilder.setSSLContext(sslContext);    
+	        HttpClientBuilder httpBuilder = HttpClients.custom();
+	    	httpBuilder.setRetryStrategy(null);  // 5로 바꾸면서 확인 필요
 	    	httpClient = httpBuilder.build();
 		       	    	
     	} catch(Exception e) {
@@ -534,22 +556,22 @@ public class WebClient {
     	return httpClient;
     }
     	
-    	private String getCdnData(String cdnUrl) {
+   public String getCdnData(String cdnUrl) {
 	   Map <String, String> headMap = new HashMap <String, String>();
 	    
-       headMap.put("key", cdnToken);
+       headMap.put("key", "cdnToken");
       // String url = String.format("%s/%s", cdnUrl, seq); 
-        CloseableHttpClient httpClient = cdnUrl.indexOf("https") == 0 ? webClient.getTrustingHttpClient() : HttpClients.createDefault();
-    	
-        String contentString = "";
+       String contentString = "";
         
         try {
-        	
+        	 CloseableHttpClient httpClient = cdnUrl.indexOf("https") == 0 ? this.getTrustingHttpClient() : HttpClients.createDefault();
+         	
+          
             HttpGet httpRequest = new HttpGet(cdnUrl);
 
             
             // Header 설정 
-            httpRequest.setHeader("key", cdnToken);
+            httpRequest.setHeader("key", "cdnToken");
             
             /*
             if(cdnUrl.indexOf("cdn.skhynix.com") > 0) {
@@ -562,7 +584,7 @@ public class WebClient {
            //get 요청
             CloseableHttpResponse httpResponse = httpClient.execute(httpRequest);
             
-            int  status = httpResponse.getStatusLine().getStatusCode();
+            int  status = httpResponse.getCode();
             
             if(status == 200) {
             	HttpEntity entity = httpResponse.getEntity();
@@ -579,4 +601,25 @@ public class WebClient {
         return contentString;
         
 	}
+   
+    /// 모든 SSL에 대해 Ok
+    private CloseableHttpClient getTrustingHttpClient() throws Exception {
+        SSLContext sslContext = SSLContexts.custom()
+                .loadTrustMaterial(null, (chain, authType) -> true)
+                .build();
+
+        var sslSocketFactory = SSLConnectionSocketFactoryBuilder.create()
+                .setSslContext(sslContext)
+                .setHostnameVerifier(NoopHostnameVerifier.INSTANCE)
+                .build();
+
+        var connectionManager = PoolingHttpClientConnectionManagerBuilder.create()
+                .setSSLSocketFactory(sslSocketFactory)
+                .build();
+
+        return HttpClients.custom()
+                .setConnectionManager(connectionManager)
+                .build();
+    }
+   
 }

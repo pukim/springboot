@@ -1,5 +1,7 @@
+package com.example.demo.config;
 
 
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -13,10 +15,10 @@ import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactor
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
-import lombok.Data;
+
 import lombok.extern.slf4j.Slf4j;
 
-@Data
+//@Data
 @Configuration
 @ConfigurationProperties(prefix = "spring.redis")
 @Slf4j
@@ -26,7 +28,7 @@ public class RedisConfig {
 	 private int port;
 	 private String password;
 	 private String activeMode;
-	 private String clusterNodes;
+	 private List<String> clusterNodes;
 	 
 	@Bean(name = "hcpRedisConnectionFactory") 
 	 public RedisConnectionFactory redisConnectionFactory() {
@@ -42,7 +44,8 @@ public class RedisConfig {
 			
 			return  new LettuceConnectionFactory(redisStandaloneConfiguration);
 		}
-
+	}
+	
 	@Bean(name = "hcpRedisTemplate")
 	public RedisTemplate<String, Object> redisTemplate(@Qualifier("hcpRedisConnectionFactory") RedisConnectionFactory redisConnectionFactory) {
 		RedisTemplate<String, Object> redisTemplate = new RedisTemplate<>();

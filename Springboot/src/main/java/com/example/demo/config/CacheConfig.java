@@ -1,3 +1,5 @@
+package com.example.demo.config;
+
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
@@ -12,6 +14,7 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
+
 
 
 @EnableCaching
@@ -36,14 +39,15 @@ public class CacheConfig {
         Map<String, RedisCacheConfiguration> cacheConfigurations = new HashMap<>();
         
         // 1.1 나의 정보
-        cacheConfigurations.put(CACHE_MYINFO  , defaultConfig.entryTtl(Duration.ofSeconds(myInfoCache)));
+        cacheConfigurations.put(CACHE_MYINFO  , defaultConfig.entryTtl(Duration.ofSeconds(600)));
         // 1.2 나의 메일, 일정 건수정보
         // cacheConfigurations.put(CACHE_MYCNTINFO, defaultConfig.entryTtl(Duration.ofSeconds(myInfoCntCache)));
         
-      )));
+     
         
         return RedisCacheManager.builder(connectionFactory)
                 .cacheDefaults(defaultConfig)
                 .withInitialCacheConfigurations(cacheConfigurations)
                 .build();
     }
+}

@@ -1,0 +1,39 @@
+spring:
+  application:
+	name:
+	  Springboot
+
+# DataSource 설정 
+spring:
+  datasource:
+	driver-class-name:
+	  org.postgresql.Driver
+    url:
+	  jdbc:postgresql://ep-broad-term-a16i7log-pooler.ap-southeast-1.aws.neon.tech:5432/neondb
+    username:
+	   neondb_owner
+    password:
+	   npg_n32LJCZSvexD
+
+  servlet:
+	multipart:
+	  max-file-size:
+		10MB
+      max-request-size:
+		50MB
+		
+file:
+   upload-dir: /appdata/webdata/upload
+
+# MyBatis 설정 
+mybatis:
+  mapper-locations:
+	classpath:mapper/**/*.xml
+  type-aliases-package=example.domain
+
+logging:
+  level:
+	root:
+	  info
+    com.example.demo:
+	  debug

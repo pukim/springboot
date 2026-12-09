@@ -1,12 +1,10 @@
 package com.example.demo.config.interceptor;
 
-
-
-
-@Slf4j
-@Component
-@Order(1) // 인터셉터보다 먼저 실행되도록 최우선 순위 설정
-public class RequestBodyCachingFilter extends OncePerRequestFilter {
+//@Slf4j
+//@Component
+//@Order(1) // 인터셉터보다 먼저 실행되도록 최우선 순위 설정
+public class RequestBodyCachingFilter {
+/**
   @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) 
             throws ServletException, IOException {
@@ -30,5 +28,5 @@ public class RequestBodyCachingFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
         }
     }
-    
+***/
 }

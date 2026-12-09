@@ -8,12 +8,14 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -26,12 +28,19 @@ import com.example.demo.common.vo.Response;
 import com.example.demo.common.vo.SearchParams;
 import com.example.demo.rest.service.RestService;
 
+import lombok.Value;
+import lombok.extern.slf4j.Slf4j;
+
 @RestController
-@RequestMapping("/api/demo") 
+@RequestMapping("/api/demo")
+@Slf4j
 public class RestControl {
 
 	@Autowired
 	private RestService   resetService;
+	
+	//@Value("${file.upload-dir}")
+   // private String uploadDir;
 	
 	@GetMapping
     public Map getDemo(@RequestBody Map params) {
@@ -43,8 +52,8 @@ public class RestControl {
         return result;
 	}
 
-
-	    public CompletableFuture<ResponseEntity<Response>> getMailList(@RequestBody SearchParams params) throws Exception {
+/*
+    public CompletableFuture<ResponseEntity<Response>> getMailList(@RequestBody SearchParams params) throws Exception {
     	Response <RawValue> response = new Response <RawValue>();
     	Locale locale = LocaleContextHolder.getLocale();
     	
@@ -59,11 +68,10 @@ public class RestControl {
          });
     }
 
-	@Value("${file.upload-dir}")
-    private String uploadDir;
+   */
 
     @PostMapping(value = "/api/upload/files", consumes = {"multipart/form-data"})
-    public ResponseEntity<List<Response>> uploadFiles(
+    public ResponseEntity<List<FileUploadResponse>> uploadFiles(
         //  @RequestPart("data") ItemRequestDto requestDto,
     	//    @RequestPart("data") SearchParams params,
             @RequestPart("files") List<MultipartFile> files) {
@@ -74,7 +82,7 @@ public class RestControl {
        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
        
        String today = date.format(formatter);
-        
+       String uploadDir = "/dev/test";  
         
         File targetDir = new File(uploadDir, today);
         // 디렉토리 존재하지 않을 경우 생성
@@ -126,4 +134,5 @@ public class RestControl {
 
         return ResponseEntity.ok(responses);
     }
+    
 }

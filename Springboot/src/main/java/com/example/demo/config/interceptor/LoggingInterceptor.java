@@ -1,12 +1,20 @@
 package com.example.demo.config.interceptor;
 
+import java.nio.charset.StandardCharsets;
+
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.cache.Cache;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.AsyncHandlerInterceptor;
+import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.util.ContentCachingResponseWrapper;
+import org.springframework.web.util.WebUtils;
 
 import com.example.demo.common.vo.SearchParams;
 import com.nimbusds.jose.shaded.gson.JsonObject;
 
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -17,7 +25,8 @@ import tools.jackson.databind.ObjectMapper;
 @Qualifier("loggingInterceptor")
 
 
-  public class LoggingInterceptor extends HandlerInterceptorAdapter implements  AsyncHandlerInterceptor { /// HandlerInterceptor  {
+  //public class LoggingInterceptor extends HandlerInterceptorAdapter implements  AsyncHandlerInterceptor { /// HandlerInterceptor  {
+public class LoggingInterceptor implements  AsyncHandlerInterceptor { /// HandlerInterceptor  {
 	public LoggingInterceptor() {
 		super();
 	}
@@ -38,12 +47,12 @@ import tools.jackson.databind.ObjectMapper;
 		if(request.getAttribute("ACCESS_LOG") != null) {
 			log.info("###################################  ACCESS_LOG is not empty ################################");
 			JsonObject logObj = (JsonObject) request.getAttribute("ACCESS_LOG");
-			if(logObj.containsKey("req_res_key")) {
-				log.info("pre handle ");
- 				log.info("req_res_key ==> {}" , logObj.getValue("req_res_key"));
- 				
- 				return true; 
- 			}
+//			if(logObj.containsKey("req_res_key")) {
+//				log.info("pre handle ");
+// 				log.info("req_res_key ==> {}" , logObj.getValue("req_res_key"));
+// 				
+// 				return true; 
+// 			}
 		}
 
 		
@@ -54,33 +63,33 @@ import tools.jackson.databind.ObjectMapper;
 			request.setAttribute("SESSION_INFO", sessionObj);
 			request.setAttribute("ACCESS_LOG"  , logObj);
 
-	        if (request instanceof CachedBodyHttpServletRequest) {
-	            // Wrapper가 적용된 경우, 전용 메소드로 바디를 가져옴 (표준 메소드 호출 X)
-	            String reqBody = ((CachedBodyHttpServletRequest) request).getBody();
-	            
-		        if (reqBody != null && !reqBody.isEmpty()) {
-		        	ObjectMapper objectMapper = new ObjectMapper();
-		        	SearchParams  params = objectMapper.readValue(reqBody, SearchParams.class);
-		            
-		        	JsonObject user = new JsonObject();
-		        	try {
-		        		/*
-			        	user.put("empId", params.getEmpId());
-			        	user.put("companyCd", params.getCompanyCd());
-			        	user.put("name" , getUserInfo(params.getEmpId(), "userNm"));
-			        	user.put("mdn"  , getUserInfo(params.getEmpId(), "mobile"));
-			        	*/
-		        	} catch(Exception e) {
-		        		log.error(e.getMessage());
-		        	}
-		        	logObj.put("user", user);
-		        }
-	        } else {
-	            // Wrapper가 없는 경우 (예외 상황)
-	            log.warn("Request is not wrapped with CachedBodyHttpServletRequest");
-	            
-	            // 필요 시 여기서 getReader()를 쓰거나 에러 처리
-	        }
+//	        if (request instanceof CachedBodyHttpServletRequest) {
+//	            // Wrapper가 적용된 경우, 전용 메소드로 바디를 가져옴 (표준 메소드 호출 X)
+//	            String reqBody = ((CachedBodyHttpServletRequest) request).getBody();
+//	            
+//		        if (reqBody != null && !reqBody.isEmpty()) {
+//		        	ObjectMapper objectMapper = new ObjectMapper();
+//		        	SearchParams  params = objectMapper.readValue(reqBody, SearchParams.class);
+//		            
+//		        	JsonObject user = new JsonObject();
+//		        	try {
+//		        		/*
+//			        	user.put("empId", params.getEmpId());
+//			        	user.put("companyCd", params.getCompanyCd());
+//			        	user.put("name" , getUserInfo(params.getEmpId(), "userNm"));
+//			        	user.put("mdn"  , getUserInfo(params.getEmpId(), "mobile"));
+//			        	*/
+//		        	} catch(Exception e) {
+//		        		log.error(e.getMessage());
+//		        	}
+//		        	logObj.put("user", user);
+//		        }
+//	        } else {
+//	            // Wrapper가 없는 경우 (예외 상황)
+//	            log.warn("Request is not wrapped with CachedBodyHttpServletRequest");
+//	            
+//	            // 필요 시 여기서 getReader()를 쓰거나 에러 처리
+//	        }
 	        
 			/* SETTING SESSION 
 			String metaString = request.getHeader("META");
@@ -155,7 +164,7 @@ import tools.jackson.databind.ObjectMapper;
 	        responseWrapper.copyBodyToResponse();	
 	        log.info("post handler");
 	        
-	        loggingService.excuteAccessLog(request, responseCode, responseBody, trace);
+	       // loggingService.excuteAccessLog(request, responseCode, responseBody, trace);
 		}
 		//super.postHandle(request, response, handler, modelAndView);
 	}
@@ -225,6 +234,7 @@ import tools.jackson.databind.ObjectMapper;
 	private String getUserInfo(String empId, String fld) {
 		
 		String rtnVal = "";
+		/*
 		Cache cache = cacheManager.getCache(CacheConfig.CACHE_MYINFO);
 		Map<String,Object> cacheVal = cache.get(empId, Map.class);
 		
@@ -234,6 +244,7 @@ import tools.jackson.databind.ObjectMapper;
 				rtnVal = (String)cacheVal.get(fld);
 			}
 		} 
+		*/
 //		log.info("user info {} ==> {}", fld, rtnVal);
 		return rtnVal;
 	}
